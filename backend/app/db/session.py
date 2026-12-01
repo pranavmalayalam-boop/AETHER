@@ -1,3 +1,4 @@
+import os
 from collections.abc import Generator
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
@@ -8,10 +9,13 @@ from app.db.base import Base
 
 
 def resolve_database_url(configured_url: str | None = None) -> str:
-    """Return configured PostgreSQL URL or a safe local SQLite development fallback."""
+    """Return configured PostgreSQL URL or a safe SQLite fallback for local dev / ephemeral Vercel demo."""
     url = (configured_url if configured_url is not None else get_settings().database_url).strip()
     if url:
         return url
+    # Vercel serverless filesystem is read-only outside /tmp; /tmp SQLite is ephemeral/demo-only
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/aether_demo.db"
     return "sqlite:///./aether_dev.db"
 
 
