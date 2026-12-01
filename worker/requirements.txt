@@ -1,0 +1,30 @@
+# AETHER Worker Dependencies — Heavy CV/AI, Geospatial & Background Queue
+# Install CPU PyTorch wheels on non-GPU hosts:
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+
+# Queue & Config
+redis>=5.2.0,<6.0.0
+rq>=2.1.0,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+pydantic>=2.10.0,<3.0.0
+pydantic-settings>=2.7.0,<3.0.0
+
+# Computer Vision & AI (CPU-compatible; model weights downloaded separately at runtime)
+numpy>=2.0.0,<3.0.0
+pillow>=11.0.0,<12.0.0
+opencv-python-headless>=4.11.0,<5.0.0
+onnxruntime>=1.20.0,<2.0.0
+torch>=2.6.0,<3.0.0
+torchvision>=0.21.0,<1.0.0
+ultralytics>=8.3.0,<9.0.0
+transformers>=4.48.0,<5.0.0
+
+# Geospatial Processing
+shapely>=2.0.6,<3.0.0
+pyproj>=3.7.0,<4.0.0
+geopandas>=1.0.1,<2.0.0
+rasterio>=1.4.3,<2.0.0
+geopy>=2.4.1,<3.0.0
+
+# Worker Testing
+pytest>=8.3.0,<9.0.0

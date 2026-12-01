@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-backend"
+version = "0.1.0"
+description = "AETHER Disaster Intelligence Platform — API, NavIC & Job Orchestration Backend"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0,<1.0.0",
+  "uvicorn[standard]>=0.34.0,<1.0.0",
+  "pydantic>=2.10.0,<3.0.0",
+  "pydantic-settings>=2.7.0,<3.0.0",
+  "python-multipart>=0.0.20,<1.0.0",
+  "sqlalchemy>=2.0.36,<3.0.0",
+  "psycopg[binary]>=3.2.4,<4.0.0",
+  "alembic>=1.14.0,<2.0.0",
+  "supabase>=2.11.0,<3.0.0",
+  "httpx>=0.28.0,<1.0.0",
+  "python-dotenv>=1.0.1,<2.0.0",
+  "redis>=5.2.0,<6.0.0",
+  "rq>=2.1.0,<3.0.0",
+  "pyserial>=3.5,<4.0",
+  "geographiclib>=2.0,<3.0",
+  "pyproj>=3.7.0,<4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0,<9.0.0",
+  "pytest-asyncio>=0.25.0,<1.0.0",
+  "pytest-mock>=3.14.0,<4.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]

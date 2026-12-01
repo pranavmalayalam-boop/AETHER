@@ -1,0 +1,41 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+backend/.venv/
+worker/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Build & Test Outputs
+frontend/dist/
+frontend/dist-ssr/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Vercel & Local State
+.vercel/
+*.db
+*.sqlite3
+*.log
+
+# AI Model Weights (kept separate from repo)
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.bin
+models/*.safetensors
+
+# OS & Editor
+.DS_Store
+Thumbs.db
