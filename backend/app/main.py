@@ -1,21 +1,42 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from contextlib import asynccontextmanager
 
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
+
+from app.api.intelligence_ops import router as intelligence_router
+from app.api.missions_assets import router as missions_router
 from app.core.config import get_settings
-from app.db.session import check_database_connectivity
-from app.navic.nmea import NmeaParseError, parse_nmea_sentence
+from app.core.security import RateLimitMiddleware, SecurityHeadersMiddleware
+from app.db.base import Mission
+from app.db.session import SessionLocal, check_database_connectivity, init_db_schema
+from app.services.demo_seed import seed_demo_flood_mission
 from app.services.queue import JobQueueService
 from app.services.storage import StorageService
 
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db_schema()
+    with SessionLocal() as db:
+        count = db.execute(select(func.count(Mission.id))).scalar_one()
+        if count == 0:
+            seed_demo_flood_mission(db, reset=False)
+    yield
+
+
 app = FastAPI(
     title=f"{settings.app_name} API",
-    version="0.1.0",
-    description="AETHER Disaster Intelligence Platform Backend",
+    version="1.0.0",
+    description="AETHER — Agentic Disaster Intelligence Platform (NavIC + AI + Geospatial)",
+    lifespan=lifespan,
 )
 
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RateLimitMiddleware, max_requests_per_minute=settings.rate_limit_per_minute)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -25,9 +46,12 @@ app.add_middleware(
 )
 
 
-class NmeaParseRequest(BaseModel):
-    sentence: str
-    require_checksum: bool = True
+@app.exception_handler(Exception)
+async def safe_exception_handler(_request: Request, _exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal error occurred while processing the request."},
+    )
 
 
 @app.get("/api/health")
@@ -45,18 +69,5 @@ def health_check() -> dict[str, object]:
     }
 
 
-@app.post("/api/navic/parse-nmea")
-def parse_navic_nmea_endpoint(payload: NmeaParseRequest) -> dict[str, object]:
-    try:
-        msg = parse_nmea_sentence(payload.sentence, require_checksum=payload.require_checksum)
-    except NmeaParseError as exc:
-        return {"valid": False, "error": str(exc)}
-    return {
-        "valid": True,
-        "talker": msg.talker,
-        "sentence_type": msg.sentence_type,
-        "is_navic": msg.is_navic,
-        "is_proprietary": msg.is_proprietary,
-        "checksum_valid": msg.checksum_valid,
-        "parsed": msg.parsed,
-    }
+app.include_router(missions_router)
+app.include_router(intelligence_router)

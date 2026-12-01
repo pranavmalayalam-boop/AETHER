@@ -1,0 +1,2 @@
+# Lightweight FastAPI runtime for Vercel Python Functions (NO heavy CV/AI/raster libs)
+-r backend/requirements.txt

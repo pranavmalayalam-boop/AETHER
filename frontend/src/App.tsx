@@ -1,58 +1,47 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { Activity, Radio, ShieldAlert } from 'lucide-react';
-import { env } from './lib/env';
+import { MissionProvider } from './context/MissionContext';
+import { AppShell } from './components/layout/AppShell';
+import { LoadingState } from './components/ui/DesignSystem';
 
-function OverviewPage() {
-  return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <header className="mb-8 flex items-center justify-between border-b border-slate-800 pb-6">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="h-8 w-8 text-amber-400" />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">{env.VITE_APP_NAME}</h1>
-            <p className="text-sm text-slate-400">
-              Disaster Intelligence & NavIC Telemetry Platform
-            </p>
-          </div>
-        </div>
-        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-          {env.VITE_APP_ENV}
-        </span>
-      </header>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <div className="mb-2 flex items-center gap-2 text-sky-400">
-            <Radio className="h-5 w-5" />
-            <h2 className="font-semibold text-white">NavIC Receiver Pipeline</h2>
-          </div>
-          <p className="text-sm text-slate-400">
-            Ready for NMEA 0183, IRNSS/NavIC receiver frames, and RINEX observation/navigation
-            streams.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <div className="mb-2 flex items-center gap-2 text-amber-400">
-            <Activity className="h-5 w-5" />
-            <h2 className="font-semibold text-white">AI & Geospatial Workers</h2>
-          </div>
-          <p className="text-sm text-slate-400">
-            Heavy computer vision and raster processing run in dedicated background workers outside
-            Vercel serverless.
-          </p>
-        </div>
-      </section>
-    </main>
-  );
-}
+const CommandCentrePage = lazy(() => import('./pages/CommandCentrePage'));
+const MissionsPage = lazy(() => import('./pages/MissionsPage'));
+const DataIngestionPage = lazy(() => import('./pages/DataIngestionPage'));
+const DetectionsPage = lazy(() => import('./pages/DetectionsPage'));
+const DamageAssessmentPage = lazy(() => import('./pages/DamageAssessmentPage'));
+const GeospatialPage = lazy(() => import('./pages/GeospatialPage'));
+const NavicPositioningPage = lazy(() => import('./pages/NavicPositioningPage'));
+const AgentsPage = lazy(() => import('./pages/AgentsPage'));
+const RiskIntelligencePage = lazy(() => import('./pages/RiskIntelligencePage'));
+const ResourcePlanningPage = lazy(() => import('./pages/ResourcePlanningPage'));
+const MediaAnnotationPage = lazy(() => import('./pages/MediaAnnotationPage'));
+const ReportsExportsPage = lazy(() => import('./pages/ReportsExportsPage'));
+const SystemSettingsPage = lazy(() => import('./pages/SystemSettingsPage'));
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<OverviewPage />} />
-      </Routes>
+      <MissionProvider>
+        <AppShell>
+          <Suspense fallback={<LoadingState message="Loading AETHER module..." />}>
+            <Routes>
+              <Route path="/" element={<CommandCentrePage />} />
+              <Route path="/missions" element={<MissionsPage />} />
+              <Route path="/ingestion" element={<DataIngestionPage />} />
+              <Route path="/detections" element={<DetectionsPage />} />
+              <Route path="/damage" element={<DamageAssessmentPage />} />
+              <Route path="/geospatial" element={<GeospatialPage />} />
+              <Route path="/navic" element={<NavicPositioningPage />} />
+              <Route path="/agents" element={<AgentsPage />} />
+              <Route path="/risk" element={<RiskIntelligencePage />} />
+              <Route path="/resources" element={<ResourcePlanningPage />} />
+              <Route path="/media" element={<MediaAnnotationPage />} />
+              <Route path="/reports" element={<ReportsExportsPage />} />
+              <Route path="/settings" element={<SystemSettingsPage />} />
+            </Routes>
+          </Suspense>
+        </AppShell>
+      </MissionProvider>
     </BrowserRouter>
   );
 }

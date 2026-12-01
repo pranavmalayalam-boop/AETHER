@@ -19,10 +19,18 @@ class Settings(BaseSettings):
     api_port: int = 8000
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
 
-    # Database: empty defaults to safe local SQLite dev URL in session.py if not configured
+    # Security & Rate Limiting
+    require_api_key: bool = False
+    api_access_key: str = Field(default="")
+    rate_limit_per_minute: int = 300
+    max_image_upload_bytes: int = 15 * 1024 * 1024
+    max_video_upload_bytes: int = 250 * 1024 * 1024
+    max_data_upload_bytes: int = 10 * 1024 * 1024
+
+    # Database: empty defaults to safe local SQLite dev URL in session.py
     database_url: str = Field(default="")
 
-    # Supabase (server-side only)
+    # Supabase (server-side only; never expose service role key to frontend)
     supabase_url: str = Field(default="")
     supabase_anon_key: str = Field(default="")
     supabase_service_role_key: str = Field(default="")
@@ -31,6 +39,9 @@ class Settings(BaseSettings):
     # Redis / RQ background job queue
     redis_url: str = "redis://127.0.0.1:6379/0"
     rq_default_queue: str = "aether-jobs"
+
+    # Optional external LLM key for agent enrichment (deterministic fallback when empty)
+    openai_api_key: str = Field(default="")
 
     # NavIC hardware receiver
     navic_serial_port: str = ""
